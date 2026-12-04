@@ -2,6 +2,10 @@
 
 A React and Vite anime-themed calculator.
 
+## Live Demo
+
+Try Sakura Calc here: **[Open Sakura Calc](https://r3con-ng.github.io/Sakura-Calc/)**
+
 ## Run locally
 
 1. Install [Node.js](https://nodejs.org/).
