@@ -27,3 +27,7 @@ Sakura Calc/
     ├── main.jsx        # React entry point
     └── styles.css      # Themes, layout, and animations
 ```
+
+## AI-assisted development
+
+AI tools support parts of the research, planning, implementation, debugging, integration, and documentation workflow. The project owner directs the work, evaluates suggestions, chooses changes, and remains responsible for review and validation. AI output is not assumed correct. See [AI_WORKFLOW.md](AI_WORKFLOW.md); project scope and limitations above remain authoritative.
