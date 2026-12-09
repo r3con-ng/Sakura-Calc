@@ -1,33 +1,73 @@
 # Sakura Calc
 
-A React and Vite anime-themed calculator.
+Sakura Calc is a responsive, anime-inspired calculator built with **React 18** and **Vite 6**. It combines a themed interface with basic arithmetic, keyboard input, and a small in-session calculation history.
 
-## Live Demo
+**Live demo:** [r3con-ng.github.io/Sakura-Calc](https://r3con-ng.github.io/Sakura-Calc/)
 
-Try Sakura Calc here: **[Open Sakura Calc](https://r3con-ng.github.io/Sakura-Calc/)**
+## Screenshots
+
+| Desktop | Mobile |
+| --- | --- |
+| ![Sakura Calc desktop screenshot](docs/screenshots/sakura-calc-desktop.png) | ![Sakura Calc mobile screenshot](docs/screenshots/sakura-calc-mobile.png) |
+
+## Features
+
+- Addition, subtraction, multiplication, and division with operator precedence.
+- Decimal input, percentage conversion, positive/negative toggle, backspace, and clear.
+- Keyboard support for numbers and operators; `Enter` or `=` calculates, `Backspace` edits, and `Escape` or `Delete` clears.
+- Three visual themes: Sakura Night, Ocean Spirit, and Sunset Flame.
+- Recent calculation history for the current page session, with the ability to restore a previous result or clear the list.
+- Responsive layout and accessible labels for calculator controls and the live result display.
 
 ## Run locally
 
-1. Install [Node.js](https://nodejs.org/).
-2. From this `Sakura Calc` folder, run `npm install`.
-3. Start the development server with `npm run dev`.
-4. Open the local URL printed by Vite (usually `http://localhost:5173`).
+Requires Node.js and npm.
 
-Create a production build with `npm run build`.
+```bash
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. Create and preview a production build with:
+
+```bash
+npm run build
+npm run preview
+```
 
 ## Project structure
 
 ```text
 Sakura Calc/
-├── index.html          # Vite page shell
-├── package.json        # Dependencies and scripts
-├── package-lock.json   # Locked dependency versions
-└── src/
-    ├── App.jsx         # Calculator UI and logic
-    ├── main.jsx        # React entry point
-    └── styles.css      # Themes, layout, and animations
+├── docs/
+│   └── screenshots/
+│       ├── sakura-calc-desktop.png
+│       └── sakura-calc-mobile.png
+├── index.html
+├── package.json
+├── package-lock.json
+├── src/
+│   ├── App.jsx
+│   ├── main.jsx
+│   └── styles.css
+└── vite.config.js
 ```
+
+## Scope and limitations
+
+- This is a browser-side calculator; it has no account, backend, or server-side calculation service.
+- Calculation history is held in React state and is not saved after a page refresh.
+- The calculator supports basic arithmetic, not parentheses, scientific functions, or symbolic algebra.
+- A displayed result is a convenience for everyday arithmetic, not a substitute for independently checking high-stakes calculations.
+
+## Local verification
+
+A local browser smoke check on 10 December 2026 verified `1 + 2 = 3`, calculation-history creation, theme switching, keyboard clearing, no horizontal overflow at a 390 px viewport, and no browser page errors. The repository does not currently include an automated test suite.
+
+## License
+
+No `LICENSE` file is present. The project is **not licensed for reuse or redistribution** unless a license is added by the owner. Do not assume that public availability grants permission to copy or modify it.
 
 ## AI-assisted development
 
-AI tools support parts of the research, planning, implementation, debugging, integration, and documentation workflow. The project owner directs the work, evaluates suggestions, chooses changes, and remains responsible for review and validation. AI output is not assumed correct. See [AI_WORKFLOW.md](AI_WORKFLOW.md); project scope and limitations above remain authoritative.
+AI tools may assist with research, planning, implementation, debugging, integration, and documentation. The project owner reviews suggestions, decides which changes to keep, and remains responsible for validation. See [AI_WORKFLOW.md](AI_WORKFLOW.md).
