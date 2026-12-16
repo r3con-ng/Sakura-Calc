@@ -1,5 +1,18 @@
 # Sakura Calc
 
+## Project overview and verified scope
+
+**Sakura Calc** — Anime-inspired React calculator featuring keyboard arithmetic, three themes, decimal and percentage operations, and in-session calculation history.
+
+**Technology:** React and Vite.
+
+**Local quick start:** `npm ci && npm run dev`. Serve static projects over HTTP rather than opening their HTML files directly.
+
+**Scope and limitations:** Client-side calculator; no cloud accounts or persistent calculation sync.
+
+**Quality checks:** Verify keyboard navigation, responsive layout at 320px/390px/768px/desktop, browser-console errors, and the main user flow before release. These checks are a release checklist, not a claim that every scenario is automated.
+
+
 Sakura Calc is a responsive, anime-inspired calculator built with **React 18** and **Vite 6**. It combines a themed interface with basic arithmetic, keyboard input, and a small in-session calculation history.
 
 **Live demo:** [r3con-ng.github.io/Sakura-Calc](https://r3con-ng.github.io/Sakura-Calc/)
