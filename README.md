@@ -23,7 +23,7 @@ The cherry blossom animation uses the real [sakura-rain](https://www.npmjs.com/p
 - Eight recent calculations in the current session; restore a result or clear history.
 - Looping **Blue Bird (Naruto)** background track, with a play/pause button and volume slider. Default volume is 25%.
 - Playback attempts to start when the app opens. Browsers may block audible autoplay; use Play or interact with the calculator to start it. Pausing manually keeps it paused until you press Play again.
-- Responsive layout and keyboard-accessible controls: the compact desktop layout fits browser viewports from 500 to 820 pixels high without page scrolling, while history scrolls within its own panel. Smaller windows and narrow mobile layouts can scroll normally.
+- Responsive layout and keyboard-accessible controls: the compact desktop layout fits browser viewports from 500 to 820 pixels high without page scrolling, while history scrolls within its own panel. The slim calculator layout uses a single-line numeric display with horizontal access to long values. Smaller windows and narrow mobile layouts can scroll normally.
 
 ## Run locally
 

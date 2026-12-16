@@ -42,6 +42,12 @@ Describe only the calculator behavior present in the application. Avoid claiming
 - **AI assistance:** Increased sakura-rain from 28 to 68 petals, enlarged the size range and added a responsive compact desktop layout without redesigning the interface.
 - **Validation:** Eight arithmetic tests and the production build passed. Local Chromium checks verified all 20 keys and controls fit at nine desktop viewport sizes (including 1366×647 and 1366×500), even with long input and populated history. Mobile retained horizontal fit and normal vertical scrolling. Screenshots were refreshed.
 
+## Compact control and display polish — 16 December 2026
+
+- **Human direction:** The owner requested smaller keypad buttons and reduced calculator width, and supplied a screenshot showing an unwanted vertical scrollbar beside the default zero.
+- **AI assistance:** Narrowed the desktop shell to 820 pixels, reduced keypad row heights, allowed the panel to retain its natural compact height and repaired the result line box and overflow. Long inputs remain accessible horizontally.
+- **Validation:** Eight arithmetic tests and the production build passed. Chromium verified all controls and the default zero at nine desktop viewport sizes, long-input horizontal access, internal history scrolling and mobile horizontal fit. Refreshed desktop and mobile screenshots.
+
 ## Transparency boundary
 
 This is a high-level workflow disclosure, not a per-commit provenance record. It does not imply that AI output is correct, secure, production-ready, or independently validated. See the README for current scope and limitations.

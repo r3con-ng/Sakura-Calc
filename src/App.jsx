@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { SakuraRain } from "sakura-rain";
 import { calculatorReducer, initialState, formatExpression } from "./calculator.js";
 import MusicPlayer from "./MusicPlayer.jsx";
@@ -81,6 +81,11 @@ export default function App() {
   const [state, dispatch] = useReducer(calculatorReducer, initialState);
   const [theme, setTheme] = useState("sakura");
   const { expression, display, history, context, revision } = state;
+  const resultRef = useRef(null);
+  useLayoutEffect(() => {
+    const result = resultRef.current;
+    if (result) result.scrollLeft = result.scrollWidth;
+  }, [display, revision]);
   const input = value => dispatch({ type: "input", value });
 
   useEffect(() => {
@@ -121,8 +126,11 @@ export default function App() {
         <section className="calculator" aria-label="Anime calculator">
           <div className="main-panel">
             <div className="screen" role="status" aria-live="polite" aria-label={'Current value ' + display}>
-              <div className="expression">{context || formatExpression(expression) || "Ready when you are"}</div>
-              <div className={revision ? "result pop" : "result"} key={revision} title={display}>{display}</div>
+              <div className="expression">{context || formatExpression(expression) || "Enter a calculation"}</div>
+              <div className={revision ? "result pop" : "result"} key={revision} ref={resultRef}
+                title={display} tabIndex={display.length > 18 ? 0 : undefined}>
+                <span>{display}</span>
+              </div>
             </div>
             <div className="keypad">
               {keys.map(([label, value, type = "", accessibleName = label]) => (
