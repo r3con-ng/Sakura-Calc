@@ -681,3 +681,51 @@
         transition-duration: 0.01ms !important;
       }
     }
+
+/* The compact player uses the active calculator theme. */
+.music-player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 10px 15px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: 0 8px 26px var(--shadow);
+}
+.music-toggle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  cursor: pointer;
+  color: var(--accent);
+  background: var(--soft);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.music-toggle:hover { background: var(--key-hover); }
+.music-info { flex: 1; min-width: 0; }
+.music-title, .music-status { display: block; }
+.music-title { font-size: .88rem; font-weight: 700; }
+.music-status { color: var(--muted); font-size: .7rem; margin-top: 3px; }
+.music-volume {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: .72rem;
+}
+.music-volume input { width: clamp(50px, 11vw, 100px); accent-color: var(--accent); cursor: pointer; }
+.result { white-space: normal; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+@media (max-width: 420px) {
+  .music-player { gap: 8px; padding: 9px; }
+  .music-volume { flex-direction: column; gap: 2px; }
+  .music-title { font-size: .78rem; }
+  .music-status { font-size: .65rem; }
+  .result { font-size: clamp(1.45rem, 7vw, 2.55rem); }
+}

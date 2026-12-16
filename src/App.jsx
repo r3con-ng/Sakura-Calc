@@ -1,4 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useReducer, useState } from "react";
+import { calculatorReducer, initialState, formatExpression } from "./calculator.js";
+import MusicPlayer from "./MusicPlayer.jsx";
 
     const h = React.createElement;
 
@@ -34,119 +36,6 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
         { label: "=", value: "equals", type: "equals" }
       ]
     ];
-
-    function formatExpression(value) {
-      return value
-        .replace(/\*/g, " × ")
-        .replace(/\//g, " ÷ ")
-        .replace(/\+/g, " + ")
-        .replace(/-/g, " − ")
-        .replace(/\s+/g, " ")
-        .trim();
-    }
-
-    function formatNumber(value) {
-      if (!Number.isFinite(value)) return "Error";
-      if (Math.abs(value) > 999999999999 || (Math.abs(value) < 0.00000001 && value !== 0)) {
-        return value.toExponential(7).replace(/\.?0+e/, "e");
-      }
-      return Number(value.toFixed(10)).toLocaleString("en-US", {
-        maximumFractionDigits: 10,
-        useGrouping: true
-      });
-    }
-
-    function tokenize(expression) {
-      const tokens = [];
-      let number = "";
-
-      for (let i = 0; i < expression.length; i += 1) {
-        const char = expression[i];
-
-        if (/\d|\./.test(char)) {
-          number += char;
-          continue;
-        }
-
-        if (number) {
-          if (!/^\d*\.?\d+$/.test(number)) throw new Error("Invalid number");
-          tokens.push(Number(number));
-          number = "";
-        }
-
-        if ("+-*/".includes(char)) {
-          const previous = tokens[tokens.length - 1];
-          const unaryMinus = char === "-" && (tokens.length === 0 || typeof previous === "string");
-
-          if (unaryMinus) {
-            number = "-";
-          } else {
-            tokens.push(char);
-          }
-        }
-      }
-
-      if (number) {
-        if (number === "-" || !/^-?\d*\.?\d+$/.test(number)) throw new Error("Invalid number");
-        tokens.push(Number(number));
-      }
-
-      return tokens;
-    }
-
-    function calculate(expression) {
-      const tokens = tokenize(expression);
-      if (!tokens.length) return 0;
-
-      const output = [];
-      const operators = [];
-      const precedence = { "+": 1, "-": 1, "*": 2, "/": 2 };
-
-      tokens.forEach((token) => {
-        if (typeof token === "number") {
-          output.push(token);
-          return;
-        }
-
-        while (
-          operators.length &&
-          precedence[operators[operators.length - 1]] >= precedence[token]
-        ) {
-          output.push(operators.pop());
-        }
-        operators.push(token);
-      });
-
-      while (operators.length) output.push(operators.pop());
-
-      const stack = [];
-      output.forEach((token) => {
-        if (typeof token === "number") {
-          stack.push(token);
-          return;
-        }
-
-        const b = stack.pop();
-        const a = stack.pop();
-        if (a === undefined || b === undefined) throw new Error("Incomplete expression");
-
-        if (token === "+") stack.push(a + b);
-        if (token === "-") stack.push(a - b);
-        if (token === "*") stack.push(a * b);
-        if (token === "/") {
-          if (b === 0) throw new Error("Division by zero");
-          stack.push(a / b);
-        }
-      });
-
-      if (stack.length !== 1) throw new Error("Invalid expression");
-      return stack[0];
-    }
-
-    function findCurrentNumber(expression) {
-      const match = expression.match(/-?\d*\.?\d*$/);
-      return match ? match[0] : "";
-    }
 
     function MoonIcon() {
       return h(
@@ -268,190 +157,32 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
     }
 
     function App() {
-      const [expression, setExpression] = useState("");
-      const [display, setDisplay] = useState("0");
-      const [history, setHistory] = useState([]);
+      const [state, dispatch] = useReducer(calculatorReducer, initialState);
+      const { expression, display, history, context, revision } = state;
       const [theme, setTheme] = useState("sakura");
-      const [justCalculated, setJustCalculated] = useState(false);
-      const [animateResult, setAnimateResult] = useState(false);
+      const handleInput = (value) => dispatch({ type: "input", value });
 
       useEffect(() => {
         document.body.dataset.theme = theme;
       }, [theme]);
 
-      const triggerResultAnimation = useCallback(() => {
-        setAnimateResult(false);
-        requestAnimationFrame(() => setAnimateResult(true));
-        window.setTimeout(() => setAnimateResult(false), 320);
-      }, []);
-
-      const evaluate = useCallback(() => {
-        if (!expression || /[+\-*/]$/.test(expression)) return;
-
-        try {
-          const result = calculate(expression);
-          const formatted = formatNumber(result);
-
-          setHistory((items) =>
-            [
-              {
-                id: Date.now(),
-                expression: formatExpression(expression),
-                rawResult: String(Number(result.toFixed(10))),
-                result: formatted
-              },
-              ...items
-            ].slice(0, 8)
-          );
-
-          setDisplay(formatted);
-          setExpression(String(Number(result.toFixed(10))));
-          setJustCalculated(true);
-          triggerResultAnimation();
-        } catch {
-          setDisplay("Error");
-          setJustCalculated(true);
-          triggerResultAnimation();
-        }
-      }, [expression, triggerResultAnimation]);
-
-      const handleInput = useCallback(
-        (value) => {
-          if (value === "clear") {
-            setExpression("");
-            setDisplay("0");
-            setJustCalculated(false);
-            return;
-          }
-
-          if (value === "backspace") {
-            if (justCalculated) {
-              setExpression("");
-              setDisplay("0");
-              setJustCalculated(false);
-              return;
-            }
-
-            setExpression((current) => {
-              const next = current.slice(0, -1);
-              setDisplay(next ? formatExpression(next) : "0");
-              return next;
-            });
-            return;
-          }
-
-          if (value === "equals") {
-            evaluate();
-            return;
-          }
-
-          if (value === "negate") {
-            if (!expression) {
-              setExpression("-");
-              setDisplay("−");
-              return;
-            }
-
-            const match = expression.match(/(-?\d*\.?\d+)$/);
-            if (!match) return;
-
-            const currentNumber = match[0];
-            const index = expression.length - currentNumber.length;
-            const toggled = currentNumber.startsWith("-")
-              ? currentNumber.slice(1)
-              : `-${currentNumber}`;
-            const next = expression.slice(0, index) + toggled;
-
-            setExpression(next);
-            setDisplay(formatExpression(next));
-            setJustCalculated(false);
-            return;
-          }
-
-          if (value === "%") {
-            const match = expression.match(/(-?\d*\.?\d+)$/);
-            if (!match) return;
-
-            const currentNumber = Number(match[0]);
-            const percentage = String(Number((currentNumber / 100).toFixed(10)));
-            const next =
-              expression.slice(0, expression.length - match[0].length) + percentage;
-
-            setExpression(next);
-            setDisplay(formatExpression(next));
-            setJustCalculated(false);
-            return;
-          }
-
-          const isOperator = ["+", "-", "*", "/"].includes(value);
-
-          setExpression((current) => {
-            let next = current;
-
-            if (justCalculated && !isOperator) {
-              next = "";
-            }
-
-            if (isOperator) {
-              if (!next && value !== "-") return next;
-              if (/[+\-*/]$/.test(next)) {
-                next = next.slice(0, -1) + value;
-              } else {
-                next += value;
-              }
-            } else if (value === ".") {
-              const currentNumber = findCurrentNumber(next);
-              if (currentNumber.includes(".")) return next;
-              next += currentNumber === "" || currentNumber === "-" ? "0." : ".";
-            } else {
-              const currentNumber = findCurrentNumber(next);
-              if (currentNumber === "0") {
-                next = next.slice(0, -1) + value;
-              } else {
-                next += value;
-              }
-            }
-
-            setDisplay(formatExpression(next) || "0");
-            return next;
-          });
-
-          setJustCalculated(false);
-        },
-        [evaluate, expression, justCalculated]
-      );
-
       useEffect(() => {
         function onKeyDown(event) {
-          const keyMap = {
-            Enter: "equals",
-            "=": "equals",
-            Escape: "clear",
-            Backspace: "backspace",
-            Delete: "clear",
-            x: "*",
-            X: "*"
-          };
-
+          if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing ||
+              event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable]")) return;
+          if (event.key === "Enter" && event.target instanceof Element &&
+              event.target.closest("button:focus-visible")) return;
+          const keyMap = { Enter: "equals", "=": "equals", Escape: "clear",
+            Backspace: "backspace", Delete: "clear", x: "*", X: "*" };
           const mapped = keyMap[event.key] || event.key;
-          const valid = /^\d$/.test(mapped) || [".", "+", "-", "*", "/", "%"].includes(mapped);
-
-          if (valid || ["equals", "clear", "backspace"].includes(mapped)) {
+          if (/^\d$/.test(mapped) || [".", "+", "-", "*", "/", "%", "equals", "clear", "backspace"].includes(mapped)) {
             event.preventDefault();
-            handleInput(mapped);
+            dispatch({ type: "input", value: mapped });
           }
         }
-
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
-      }, [handleInput]);
-
-      function restoreHistory(item) {
-        setExpression(item.rawResult);
-        setDisplay(item.result);
-        setJustCalculated(true);
-        triggerResultAnimation();
-      }
+      }, []);
 
       return h(
         "main",
@@ -471,6 +202,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
             ),
             h(ThemePicker, { theme, setTheme })
           ),
+          h(MusicPlayer),
           h(
             "section",
             { className: "calculator", "aria-label": "Anime calculator" },
@@ -488,13 +220,11 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
                 h(
                   "div",
                   { className: "expression" },
-                  justCalculated && history[0]
-                    ? history[0].expression + " ="
-                    : formatExpression(expression) || "Ready when you are"
+                  context || formatExpression(expression) || "Ready when you are"
                 ),
                 h(
                   "div",
-                  { className: `result ${animateResult ? "pop" : ""}` },
+                  { className: revision ? "result pop" : "result", key: revision, title: display },
                   display
                 )
               ),
@@ -536,7 +266,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
                     "button",
                     {
                       className: "clear-history",
-                      onClick: () => setHistory([]),
+                      onClick: () => dispatch({ type: "clearHistory" }),
                       "aria-label": "Clear calculation history"
                     },
                     "Clear"
@@ -552,7 +282,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
                         {
                           className: "history-item",
                           key: item.id,
-                          onClick: () => restoreHistory(item),
+                          onClick: () => dispatch({ type: "restore", item }),
                           title: "Use this result"
                         },
                         h("span", { className: "history-expression" }, item.expression),
