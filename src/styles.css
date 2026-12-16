@@ -135,18 +135,6 @@
       overflow: hidden;
     }
 
-    .petal {
-      position: absolute;
-      top: -40px;
-      width: 13px;
-      height: 20px;
-      border-radius: 80% 20% 65% 35%;
-      background: linear-gradient(145deg, #fff1fa, var(--accent));
-      opacity: 0.64;
-      filter: drop-shadow(0 3px 4px rgba(var(--accent-rgb), 0.2));
-      animation: petalFall linear infinite;
-    }
-
     .star {
       position: fixed;
       z-index: -1;
@@ -561,18 +549,6 @@
     @keyframes twinkle {
       from { opacity: 0.18; transform: scale(0.7); }
       to { opacity: 0.9; transform: scale(1.4); }
-    }
-
-    @keyframes petalFall {
-      0% {
-        transform: translate3d(0, -20px, 0) rotate(0deg);
-      }
-      50% {
-        transform: translate3d(55px, 52vh, 0) rotate(240deg);
-      }
-      100% {
-        transform: translate3d(-25px, 108vh, 0) rotate(520deg);
-      }
     }
 
     @media (max-width: 760px) {

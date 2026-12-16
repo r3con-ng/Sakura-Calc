@@ -1,8 +1,14 @@
 # Sakura Calc
 
-**An anime-inspired calculator with three animated themes, keyboard arithmetic, session history, and looping background music with play/pause and volume controls.**
+**A little calculator built to explore the beauty of [sakura-rain](https://www.npmjs.com/package/sakura-rain), with three animated themes, keyboard arithmetic, session history and looping background music.**
 
 [Live demo](https://r3con-ng.github.io/Sakura-Calc/) · Built with React 18 and Vite 6
+
+## Why I built it
+
+I came across [this Instagram reel showcasing Sakura Rain](https://www.instagram.com/reel/DgsO9ftJET5/) and loved the beauty of the falling cherry blossoms. I had to give it a try. Sakura Calc is my small hands-on experiment with that effect: a simple everyday calculator with an anime-inspired atmosphere, a glowing moon, theme-aware petals and a looping Blue Bird soundtrack.
+
+The cherry blossom animation uses the real [sakura-rain](https://www.npmjs.com/package/sakura-rain) npm package by [neetikapaliwal98](https://github.com/neetikapaliwal98), with full credit to the [upstream open-source project](https://github.com/neetikapaliwal98/sakura-rain). The calculator's interface and functionality are my own project.
 
 ## Screenshots
 
@@ -13,7 +19,7 @@
 ## Features
 
 - Basic arithmetic with operator precedence, decimal input, percentage conversion, sign toggle, backspace and clear.
-- Three animated themes: Sakura Night, Ocean Spirit and Sunset Flame, with reduced-motion support.
+- Three animated themes: Sakura Night, Ocean Spirit and Sunset Flame. Cherry blossoms are drawn by sakura-rain's canvas renderer with theme-aware colors, reduced-motion support and click-through behavior.
 - Eight recent calculations in the current session; restore a result or clear history.
 - Looping **Blue Bird (Naruto)** background track, with a play/pause button and volume slider. Default volume is 25%.
 - Playback attempts to start when the app opens. Browsers may block audible autoplay; use Play or interact with the calculator to start it. Pausing manually keeps it paused until you press Play again.
@@ -46,6 +52,7 @@ Open the URL printed by Vite. For a production build:
 ## Project structure
 
     public/audio/blue-bird.mp3  Background recording
+    public/third-party/         Third-party license notice
     src/App.jsx                Calculator UI and themes
     src/calculator.js           Arithmetic parser and state transitions
     src/MusicPlayer.jsx         Playback and volume controls
@@ -60,9 +67,11 @@ Open the URL printed by Vite. For a production build:
 - Percent converts the current operand to its value divided by 100; not context-dependent percentage markup.
 - No scientific functions, parentheses or symbolic algebra.
 - Run the automated tests with npm test and the production build with npm run build. CI runs the same tests before deploying.
-- Release checklist: verify playback and pause, browser autoplay fallback, theme switching, keyboard input, history restore, and responsive views at 320px, 390px, 768px and desktop.
+- Local verification: eight arithmetic regression tests passed, plus a production build and Chromium checks covering the canvas effect, click-through behavior, theme switching, reduced motion, keyboard and touch input, music playback/looping and responsive views at 320px, 390px, 768px and 1440px.
 
 ## Audio and license
+
+The [sakura-rain](https://github.com/neetikapaliwal98/sakura-rain) package is MIT-licensed; its license notice is included at [public/third-party/sakura-rain-LICENSE.txt](public/third-party/sakura-rain-LICENSE.txt). This does not license Sakura Calc itself.
 
 The bundled MP3 is the recording supplied by the project owner, who confirmed permission to redistribute it publicly. No ownership of Naruto, Blue Bird or the underlying composition is claimed. Audio rights are separate from the source code.
 

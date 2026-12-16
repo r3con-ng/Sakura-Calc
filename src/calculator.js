@@ -10,7 +10,8 @@ export function formatExpression(value) {
 
 export function normalizeResult(value) {
   if (!Number.isFinite(value)) throw new Error("Non-finite result");
-  return String(Number(value.toPrecision(12)));
+  const rounded = Number(value.toPrecision(12));
+  return String(Number.isFinite(rounded) ? rounded : value);
 }
 
 export function formatNumber(value) {
@@ -79,7 +80,12 @@ export function calculatorReducer(state, action) {
   }
   const value = action.value;
   if (value === "clear") return edited(state, "");
-  if (value === "backspace") return edited(state, state.completed ? "" : state.expression.slice(0, -1));
+  if (value === "backspace") {
+    const last = lastNumber(state.expression);
+    // A generated scientific-notation operand has no exponent editor.
+    return edited(state, state.completed ? "" : last && /e/i.test(last.value)
+      ? state.expression.slice(0, last.start) : state.expression.slice(0, -1));
+  }
   if (value === "equals") {
     if (!lastNumber(state.expression) || state.error || state.completed) return state;
     try {
@@ -115,10 +121,15 @@ export function calculatorReducer(state, action) {
   if (operators.includes(value)) {
     if (!expression || expression === "-") return value === "-" ? edited(state, "-") : state;
     if (current) return edited(state, expression + value);
-    if (value === "-" && /[+*/]$/.test(expression)) return edited(state, expression + "-");
+    if (value === "-" && /[+*/-]$/.test(expression) && !/[+*/-]-$/.test(expression)) return edited(state, expression + "-");
     return edited(state, expression.replace(/[+*/-]+$/, value));
   }
   if (state.completed) { expression = ""; current = null; }
+  // Replace generated exponential operands rather than accidentally editing the exponent.
+  if (current && /e/i.test(current.value) && /^\d$|^\.$/.test(value)) {
+    expression = expression.slice(0, current.start);
+    current = null;
+  }
   if (expression.length >= 160) return state;
   if (value === ".") {
     if (current && /[.e]/i.test(current.value)) return state;

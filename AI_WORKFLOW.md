@@ -24,9 +24,17 @@ Describe only the calculator behavior present in the application. Avoid claiming
 
 - **Human direction:** The owner requested looping Blue Bird background audio, supplied the exact MP3 and confirmed permission to redistribute the recording publicly.
 - **AI assistance:** Audited the existing calculator, implemented a native HTML audio player with play/pause, volume and autoplay fallback, refactored arithmetic into a separately testable module, corrected sign/percentage/decimal/scientific-notation and history edge cases, and refreshed the README, screenshots and Pages workflow.
-- **Implementation choice:** Cherry blossom effects are custom React-rendered petals and CSS keyframes. No sakura-rain npm package was installed or used. Audio playback uses the native HTML Audio API, not an additional audio library.
+- **Implementation choice:** Cherry blossom effects are custom React-rendered petals and CSS keyframes. At this earlier implementation milestone, no sakura-rain npm package was installed or used; the subsequent integration below supersedes that choice. Audio playback uses the native HTML Audio API, not an additional audio library.
 - **Validation:** Five arithmetic regression tests and the Vite production build passed. A local Chromium smoke check verified audio loading and playback, pause retention, the loop setting, keyboard interaction, theme changes and responsive overflow checks at 320, 390, 768 and 1440 pixels. The live MP3 returned HTTP 200. npm audit --omit=dev reported zero known production-dependency vulnerabilities at the time of checking.
 - **Limitations:** Audible autoplay remains subject to browser policy; the entire recording was not auditioned, and the checks do not establish full accessibility, security or mathematical correctness. Source-code licensing and audio redistribution rights remain separate.
+
+## AI-assisted sakura-rain integration — 16 December 2026
+
+- **Human direction:** The owner shared the [inspiration reel](https://www.instagram.com/reel/DgsO9ftJET5/) and asked to experience sakura-rain's visual effect in Sakura Calc while preserving the original interface and simplifying its source.
+- **AI assistance:** Verified the exact npm package, inspected its published distribution and license, installed the pinned MIT-licensed sakura-rain 0.1.0 dependency, replaced custom petal rendering with its canvas effect, and simplified the UI and audio components into JSX.
+- **Bug fixes:** Direct unary-minus entry after subtraction, safe editing of generated exponential operands, finite-value rounding at the numeric limit, and touch-compatible music autoplay fallback.
+- **Validation:** Eight arithmetic regression tests, the Vite production build and production dependency audit passed locally. Chromium smoke checks confirmed one live canvas, visible petal pixels, theme switching, reduced-motion handling, click-through behavior, real audio looping, pause retention, keyboard arithmetic, touch activation and responsive widths. The screenshots were refreshed.
+- **Attribution:** The original reel link is supplied by the owner; the reel itself was not independently viewed. sakura-rain is credited separately as an upstream MIT-licensed dependency. The owner retains responsibility for the app and its audio rights.
 
 ## Transparency boundary
 

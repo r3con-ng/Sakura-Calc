@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
-const h = React.createElement;
 const track = import.meta.env.BASE_URL + "audio/blue-bird.mp3";
 
 export default function MusicPlayer() {
@@ -11,13 +10,13 @@ export default function MusicPlayer() {
   const [volume, setVolume] = useState(25);
 
   const play = useCallback(async () => {
-    const audio = audioRef.current;
-    if (!audio || !wantsPlayback.current) return;
+    if (!wantsPlayback.current || !audioRef.current) return;
     try {
-      await audio.play();
+      await audioRef.current.play();
     } catch (error) {
       if (!wantsPlayback.current || error.name === "AbortError") return;
-      setStatus(error.name === "NotAllowedError" ? "Press play or interact to start" : "Audio unavailable — press play to retry");
+      setStatus(error.name === "NotAllowedError"
+        ? "Press play or interact to start" : "Audio unavailable — try reloading");
     }
   }, []);
 
@@ -25,14 +24,15 @@ export default function MusicPlayer() {
     const audio = audioRef.current;
     audio.volume = 0.25;
     void play();
-    const startAfterInteraction = (event) => {
+    // Click handles both mouse and touch activation.
+    const startAfterInteraction = event => {
       if (event.target instanceof Element && event.target.closest(".music-player")) return;
-      if (wantsPlayback.current && audio.paused) void play();
+      if (wantsPlayback.current && audio.paused && !audio.error) void play();
     };
-    window.addEventListener("pointerdown", startAfterInteraction);
+    window.addEventListener("click", startAfterInteraction);
     window.addEventListener("keydown", startAfterInteraction);
     return () => {
-      window.removeEventListener("pointerdown", startAfterInteraction);
+      window.removeEventListener("click", startAfterInteraction);
       window.removeEventListener("keydown", startAfterInteraction);
       audio.pause();
     };
@@ -40,35 +40,41 @@ export default function MusicPlayer() {
 
   function toggle() {
     const audio = audioRef.current;
-    if (!audio.paused) {
-      wantsPlayback.current = false;
-      audio.pause();
-    } else {
+    if (audio.paused) {
       wantsPlayback.current = true;
       void play();
+    } else {
+      wantsPlayback.current = false;
+      audio.pause();
     }
   }
 
-  return h("section", { className: "music-player", "aria-label": "Background music" },
-    h("audio", { ref: audioRef, src: track, loop: true, preload: "metadata",
-      onPlaying: () => { setPlaying(true); setStatus("Playing · Loop on"); },
-      onPause: () => { setPlaying(false); setStatus("Paused"); },
-      onError: () => { setPlaying(false); setStatus("Audio unavailable — try reloading"); }
-    }),
-    h("button", { type: "button", className: "music-toggle", onClick: toggle,
-      "aria-label": playing ? "Pause background music" : "Play background music",
-      title: playing ? "Pause music" : "Play music" },
-      h("span", { "aria-hidden": "true" }, playing ? "Ⅱ" : "▶")),
-    h("div", { className: "music-info" },
-      h("span", { className: "music-title" }, "Blue Bird · Naruto"),
-      h("span", { className: "music-status", role: "status" }, status)),
-    h("label", { className: "music-volume" },
-      h("span", null, "Volume"),
-      h("input", { type: "range", min: 0, max: 100, value: volume, "aria-label": "Music volume",
-        onChange: (event) => {
-          const next = Number(event.target.value);
-          audioRef.current.volume = next / 100;
-          setVolume(next);
-        } }))
+  function changeVolume(event) {
+    const next = Number(event.target.value);
+    audioRef.current.volume = next / 100;
+    setVolume(next);
+  }
+
+  return (
+    <section className="music-player" aria-label="Background music">
+      <audio ref={audioRef} src={track} loop preload="metadata"
+        onPlay={() => { setPlaying(true); setStatus("Starting music…"); }}
+        onPlaying={() => { setPlaying(true); setStatus("Playing · Loop on"); }}
+        onPause={() => { setPlaying(false); setStatus("Paused"); }}
+        onError={() => { setPlaying(false); setStatus("Audio unavailable — try reloading"); }} />
+      <button type="button" className="music-toggle" onClick={toggle}
+        aria-label={playing ? "Pause background music" : "Play background music"}
+        title={playing ? "Pause music" : "Play music"}>
+        <span aria-hidden="true">{playing ? "Ⅱ" : "▶"}</span>
+      </button>
+      <div className="music-info">
+        <span className="music-title">Blue Bird · Naruto</span>
+        <span className="music-status" role="status">{status}</span>
+      </div>
+      <label className="music-volume">
+        <span>Volume</span>
+        <input type="range" min="0" max="100" value={volume} aria-label="Music volume" onChange={changeVolume} />
+      </label>
+    </section>
   );
 }
