@@ -56,11 +56,11 @@ function Background({ theme }) {
   useEffect(() => {
     const rain = new SakuraRain({
       container: layer.current,
-      count: 28,
+      count: 68,
       speed: 0.65,
       wind: 0.2,
-      size: [11, 23],
-      opacity: [0.35, 0.75],
+      size: [16, 33],
+      opacity: [0.42, 0.82],
       colors: themes[theme].colors,
       zIndex: 0,
     });

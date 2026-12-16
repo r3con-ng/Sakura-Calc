@@ -36,6 +36,12 @@ Describe only the calculator behavior present in the application. Avoid claiming
 - **Validation:** Eight arithmetic regression tests, the Vite production build and production dependency audit passed locally. Chromium smoke checks confirmed one live canvas, visible petal pixels, theme switching, reduced-motion handling, click-through behavior, real audio looping, pause retention, keyboard arithmetic, touch activation and responsive widths. The screenshots were refreshed.
 - **Attribution:** The original reel link is supplied by the owner; the reel itself was not independently viewed. sakura-rain is credited separately as an upstream MIT-licensed dependency. The owner retains responsibility for the app and its audio rights.
 
+## Desktop viewport and petal refinement — 16 December 2026
+
+- **Human direction:** The owner supplied a screenshot at 100% browser zoom showing the bottom calculator rows cut off and requested denser, larger petals.
+- **AI assistance:** Increased sakura-rain from 28 to 68 petals, enlarged the size range and added a responsive compact desktop layout without redesigning the interface.
+- **Validation:** Eight arithmetic tests and the production build passed. Local Chromium checks verified all 20 keys and controls fit at nine desktop viewport sizes (including 1366×647 and 1366×500), even with long input and populated history. Mobile retained horizontal fit and normal vertical scrolling. Screenshots were refreshed.
+
 ## Transparency boundary
 
 This is a high-level workflow disclosure, not a per-commit provenance record. It does not imply that AI output is correct, secure, production-ready, or independently validated. See the README for current scope and limitations.

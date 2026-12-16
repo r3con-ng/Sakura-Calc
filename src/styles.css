@@ -705,3 +705,66 @@
   .music-status { font-size: .65rem; }
   .result { font-size: clamp(1.45rem, 7vw, 2.55rem); }
 }
+
+/* Fit the entire desktop calculator to shorter browser viewports at 100% zoom.
+   On very short windows and narrow devices, normal page scrolling remains available. */
+@media (min-width: 761px) and (min-height: 500px) and (max-height: 820px) {
+  .page {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    padding: clamp(8px, 1.8vh, 15px) 20px;
+  }
+
+  .app-shell {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    height: 100%;
+    min-height: 0;
+  }
+
+  .brand { margin-bottom: 10px; }
+  .music-player { margin-bottom: 10px; padding: 6px 13px; }
+  .music-toggle { flex-basis: 40px; height: 40px; }
+
+  .calculator {
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .main-panel, .history-panel {
+    min-height: 0;
+    padding: clamp(10px, 2.6vh, 22px);
+  }
+
+  .screen {
+    flex: 0 0 auto;
+    height: clamp(92px, 18vh, 140px);
+    min-height: 0;
+    margin-bottom: clamp(8px, 1.8vh, 15px);
+    padding: 22px 18px 10px;
+  }
+
+  .screen::before { top: 9px; }
+  .expression { min-height: 20px; flex-shrink: 0; }
+  .result {
+    margin-top: 4px;
+    min-height: 0;
+    font-size: clamp(2rem, 6.6vh, 3.45rem);
+    overflow-y: auto;
+  }
+
+  .keypad {
+    min-height: 0;
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+    gap: clamp(6px, 1.3vh, 10px);
+  }
+
+  .key { min-height: 0; }
+  .history-panel { overflow: hidden; }
+  .history-head { margin-bottom: 12px; }
+  .history-list { min-height: 0; }
+  .history-item { flex-shrink: 0; }
+  .shortcut { margin-top: 10px; }
+}
