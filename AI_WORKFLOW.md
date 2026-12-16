@@ -48,6 +48,14 @@ Describe only the calculator behavior present in the application. Avoid claiming
 - **AI assistance:** Narrowed the desktop shell to 820 pixels, reduced keypad row heights, allowed the panel to retain its natural compact height and repaired the result line box and overflow. Long inputs remain accessible horizontally.
 - **Validation:** Eight arithmetic tests and the production build passed. Chromium verified all controls and the default zero at nine desktop viewport sizes, long-input horizontal access, internal history scrolling and mobile horizontal fit. Refreshed desktop and mobile screenshots.
 
+## Audio buffering remediation — 16 December 2026
+
+- **Human direction:** The owner reported repeated music interruptions during calculator use and approved the recommended audio optimization. They also supplied a YouTube reference.
+- **Diagnosis:** Live Chromium instrumentation reproduced media waiting events without actual pause events, indicating network buffering rather than calculator buttons stopping music.
+- **AI assistance:** Transcoded the provided recording to a 128 kbps, 3.39 MB MP3, leaving the original Downloads file unchanged. Implemented a full background download with progress, cache reuse where supported, local Blob playback, cancellable autoplay, recovery from failed downloads and accurate media-event status. No YouTube audio extraction or streaming is used.
+- **Validation:** All eight arithmetic tests and the production build passed. The local preview downloaded the track on a throttled 1.2 Mbps connection in about 25 seconds. After disconnecting the browser from the network, playback continued through twenty calculator clicks, pause/resume, volume adjustment and an actual loop. A failed-download retry passed, and no browser page errors were observed.
+- **Trade-off:** Slow connections may have a longer initial loading period; playback no longer relies on network delivery once the complete track is available.
+
 ## Transparency boundary
 
 This is a high-level workflow disclosure, not a per-commit provenance record. It does not imply that AI output is correct, secure, production-ready, or independently validated. See the README for current scope and limitations.
