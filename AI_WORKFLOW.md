@@ -56,6 +56,13 @@ Describe only the calculator behavior present in the application. Avoid claiming
 - **Validation:** All eight arithmetic tests and the production build passed. The local preview downloaded the track on a throttled 1.2 Mbps connection in about 25 seconds. After disconnecting the browser from the network, playback continued through twenty calculator clicks, pause/resume, volume adjustment and an actual loop. A failed-download retry passed, and no browser page errors were observed.
 - **Trade-off:** Slow connections may have a longer initial loading period; playback no longer relies on network delivery once the complete track is available.
 
+## Persistent Opus audio — 16 December 2026
+
+- **Human direction:** The owner requested a 64–96 kbps Opus replacement and persistent caching without changing the interface.
+- **AI assistance:** Encoded the original supplied MP3 directly to 80 kbps stereo Opus in WebM, switched the player to that versioned asset, and added best-effort Cache Storage with network fallback and fresh-download retries. The original recording in Downloads is unchanged; the previous web MP3 remains in Git history.
+- **Validation:** Eight arithmetic tests and the Vite build passed. The Opus file measured 2,198,987 bytes (83 kbps total, including container overhead). On a local Chromium preview throttled to 1.2 Mbps, the initial load took 17 seconds; a repeat visit loaded and played in about 540 ms with the HTTP cache cleared and the audio URL blocked. Offline playback through twenty calculator clicks, pause retention, volume control, looping, failed-download retry and playback with storage blocked all passed.
+- **Limitations:** Audible autoplay still depends on browser policy; persistent storage can be blocked or evicted, and playback requires a browser supporting Opus/WebM. Only the audio file is cached by this feature, not the entire app.
+
 ## Transparency boundary
 
 This is a high-level workflow disclosure, not a per-commit provenance record. It does not imply that AI output is correct, secure, production-ready, or independently validated. See the README for current scope and limitations.

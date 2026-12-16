@@ -1,6 +1,63 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
-const track = import.meta.env.BASE_URL + "audio/blue-bird-128.mp3";
+const track = import.meta.env.BASE_URL + "audio/blue-bird-80.webm";
+const audioType = "audio/webm";
+const cacheName = "sakuracalc-audio-v1";
+
+// Versioned, origin-local storage survives reloads when the browser permits it.
+async function openAudioCache() {
+  try {
+    return await window.caches?.open(cacheName);
+  } catch {
+    return undefined; // Private browsing, quota or an insecure context.
+  }
+}
+
+async function downloadTrack(signal, retry, onProgress) {
+  const cache = await openAudioCache();
+  if (signal.aborted) throw new DOMException("Aborted", "AbortError");
+  if (cache && !retry) {
+    try {
+      const saved = await cache.match(track);
+      if (saved) {
+        const blob = await saved.blob();
+        if (blob.size) return blob;
+      }
+    } catch {
+      // Cache failure must never prevent normal playback.
+    }
+  }
+
+  const response = await fetch(track, { signal, cache: retry ? "reload" : "force-cache" });
+  if (!response.ok) throw new Error("Audio download failed");
+  const total = Number(response.headers.get("content-length"));
+  let blob;
+  if (response.body && total > 0) {
+    const reader = response.body.getReader();
+    const chunks = [];
+    let received = 0;
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      received += value.byteLength;
+      onProgress(Math.min(100, Math.floor(received / total * 100)));
+    }
+    blob = new Blob(chunks, { type: audioType });
+  } else {
+    blob = new Blob([await response.blob()], { type: audioType });
+  }
+  if (!blob.size) throw new Error("Empty audio download");
+  if (signal.aborted) throw new DOMException("Aborted", "AbortError");
+  if (cache) {
+    try {
+      await cache.put(track, new Response(blob, { headers: { "Content-Type": audioType } }));
+    } catch {
+      // Continue with memory playback if storage is unavailable or full.
+    }
+  }
+  return blob;
+}
 
 export default function MusicPlayer() {
   const audioRef = useRef(null);
@@ -47,29 +104,9 @@ export default function MusicPlayer() {
       setProgress(null);
       setStatus("Loading music…");
       try {
-        // Fetch the entire versioned audio asset before playback. The browser can
-        // reuse its HTTP cache, and playing a Blob never needs network ranges.
-        const response = await fetch(track, { signal: controller.signal, cache: "force-cache" });
-        if (!response.ok) throw new Error("Audio download failed");
-        const total = Number(response.headers.get("content-length"));
-        let blob;
-        if (response.body && total > 0) {
-          const reader = response.body.getReader();
-          const chunks = [];
-          let received = 0;
-          while (true) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            chunks.push(value);
-            received += value.byteLength;
-            setProgress(Math.min(100, Math.floor(received / total * 100)));
-          }
-          blob = new Blob(chunks, { type: "audio/mpeg" });
-        } else {
-          blob = await response.blob();
-        }
+        // Load a complete cached/downloaded Opus file before starting.
+        const blob = await downloadTrack(controller.signal, attempt > 0, setProgress);
         if (controller.signal.aborted) return;
-        if (!blob.size) throw new Error("Empty audio download");
         objectUrl = URL.createObjectURL(blob);
         audio.src = objectUrl;
         sourceReady.current = true;
