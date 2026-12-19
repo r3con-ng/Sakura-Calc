@@ -111,7 +111,9 @@ export default function MusicPlayer() {
         audio.src = objectUrl;
         sourceReady.current = true;
         setReady(true);
-        setStatus("Ready · press play");
+        // Avoid flashing "Ready" while an allowed autoplay is starting; the
+        // play() catch path sets the press-play status if the browser blocks it.
+        setStatus(wantsPlayback.current ? "Starting music…" : "Ready · press play");
         void play();
       } catch (error) {
         if (controller.signal.aborted) return;
@@ -176,8 +178,12 @@ export default function MusicPlayer() {
   const action = failed ? "Retry background music" : loading
     ? (queued ? "Cancel automatic playback" : "Play when loaded")
     : (playing ? "Pause background music" : "Play background music");
-  const message = loading
+  const visualMessage = loading
     ? "Loading music…" + (progress === null ? "" : " " + progress + "%") + (queued ? "" : " · autoplay off")
+    : status;
+  // Keep rapidly changing download percentages out of the live region.
+  const liveMessage = loading
+    ? "Loading music…" + (queued ? "" : " · autoplay off")
     : status;
 
   return (
@@ -195,7 +201,10 @@ export default function MusicPlayer() {
       </button>
       <div className="music-info">
         <span className="music-title">Blue Bird · Naruto</span>
-        <span className="music-status" role="status">{message}</span>
+        <span className="music-status-line" aria-hidden="true">
+          <span className="music-status">{visualMessage}</span>
+        </span>
+        <span className="sr-only" role="status" aria-live="polite">{liveMessage}</span>
       </div>
       <label className="music-volume">
         <span>Volume</span>

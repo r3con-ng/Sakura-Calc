@@ -17,6 +17,7 @@ export function normalizeResult(value) {
 export function formatNumber(value) {
   const number = Number(value);
   if (!Number.isFinite(number)) return "Error";
+  if (Object.is(number, -0)) return "0";
   if (Math.abs(number) >= 1e12 || (number !== 0 && Math.abs(number) < 1e-8)) {
     return number.toExponential(11).replace(/\.?0+e/, "e");
   }
