@@ -69,7 +69,7 @@ test("cold load plays, loops, caches and keeps manual pause through calculator i
   await page.waitForFunction(() => {
     const audio = document.querySelector("audio");
     return window.__loopStart > 0.8 && audio.currentTime < 0.8;
-  }, null, { timeout: 5000 });
+  }, null, { timeout: 5000, polling: 50 });
   state = await audioState(page);
   assert.equal(state.paused, false);
   assert.equal(state.loop, true);

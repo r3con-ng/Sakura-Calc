@@ -153,11 +153,16 @@ export async function routeFixture(page, options = {}) {
 }
 
 export async function waitForMusicStatus(page, fragment, timeout = 10000) {
-  await page.waitForFunction(
-    expected => document.querySelector(".music-info [role='status']")?.textContent?.includes(expected),
-    fragment,
-    { timeout }
-  );
+  try {
+    await page.waitForFunction(
+      expected => document.querySelector(".music-info [role='status']")?.textContent?.includes(expected),
+      fragment,
+      { timeout, polling: 100 }
+    );
+  } catch (error) {
+    const state = await audioState(page).catch(debugError => ({ debugError: String(debugError) }));
+    throw new Error(`Timed out waiting for music status to include "${fragment}". State: ${JSON.stringify(state)}`, { cause: error });
+  }
 }
 
 export async function audioState(page) {
