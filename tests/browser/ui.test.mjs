@@ -5,6 +5,7 @@ import path from "node:path";
 import {
   delay,
   distDir,
+  ensureMusicPlaying,
   launchBrowser,
   openApp,
   routeFixture,
@@ -48,7 +49,7 @@ test("desktop and mobile pages load without console errors and expose accessible
     page.on("response", response => { if (response.status() >= 400) failedResponses.push(`${response.status()} ${response.url()}`); });
     await routeFixture(page);
     await openApp(page, server.url);
-    await waitForMusicStatus(page, "Playing · Loop on");
+    await ensureMusicPlaying(page);
     await delay(150);
 
     assert.deepEqual(consoleErrors, [], `console errors at ${viewport.width}px`);
@@ -170,7 +171,7 @@ test("mobile and compact desktop layouts keep keypad aligned without horizontal 
 test("calculator input remains reliable after clicking controls, using history and focusing the volume slider", async () => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await newAppPage(context);
-  await waitForMusicStatus(page, "Playing · Loop on");
+  await ensureMusicPlaying(page);
 
   // Pointer-clicked keypad key must not re-trigger on Enter after typing.
   await page.getByRole("button", { name: "7", exact: true }).click();

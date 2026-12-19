@@ -165,6 +165,30 @@ export async function waitForMusicStatus(page, fragment, timeout = 10000) {
   }
 }
 
+export async function ensureMusicPlaying(page, timeout = 10000) {
+  try {
+    await page.waitForFunction(() => {
+      const text = document.querySelector(".music-info [role='status']")?.textContent || "";
+      return ["Playing · Loop on", "Ready · press play", "Download failed · retry", "Audio unavailable · retry"]
+        .some(status => text.includes(status));
+    }, null, { timeout, polling: 100 });
+  } catch (error) {
+    const state = await audioState(page).catch(debugError => ({ debugError: String(debugError) }));
+    throw new Error(`Music did not reach a playable state. State: ${JSON.stringify(state)}`, { cause: error });
+  }
+  let state = await audioState(page);
+  if (state.status === "Playing · Loop on" && state.paused === false) return state;
+  if (state.status === "Ready · press play") {
+    // Some browsers/CI environments deny audible autoplay. Supplying a click
+    // models a user pressing Play; blocked-autoplay behavior has its own test.
+    await page.locator(".music-toggle").click();
+    await waitForMusicStatus(page, "Playing · Loop on", timeout);
+    state = await audioState(page);
+    if (state.paused === false) return state;
+  }
+  throw new Error(`Music did not start playing. State: ${JSON.stringify(state)}`);
+}
+
 export async function audioState(page) {
   return page.evaluate(() => {
     const audio = document.querySelector("audio");

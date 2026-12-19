@@ -12,6 +12,7 @@ import {
   fixtureDurationSeconds,
   fulfillFixture,
   launchBrowser,
+  ensureMusicPlaying,
   openApp,
   readAudioCache,
   routeFixture,
@@ -42,10 +43,8 @@ test("cold load plays, loops, caches and keeps manual pause through calculator i
   page.on("pageerror", error => errors.push(error.message));
   const route = await routeFixture(page);
   await openApp(page, server.url);
-  await waitForMusicStatus(page, "Playing · Loop on");
+  let state = await ensureMusicPlaying(page);
   assert.equal(route.requests, 1);
-
-  let state = await audioState(page);
   assert.equal(state.paused, false);
   assert.equal(state.loop, true);
   assert.ok(Math.abs(state.duration - fixtureDurationSeconds) < 0.1, `unexpected duration ${state.duration}`);
@@ -122,14 +121,13 @@ test("warm Cache Storage serves the track when the audio URL is blocked", async 
     await fulfillFixture(route);
   });
   await openApp(page, server.url);
-  await waitForMusicStatus(page, "Playing · Loop on");
+  await ensureMusicPlaying(page);
   assert.equal(requests, 1);
   assert.equal((await readAudioCache(page, audioUrl())).entries.length, 1);
 
   fail = true;
   await page.reload({ waitUntil: "domcontentloaded" });
-  await waitForMusicStatus(page, "Playing · Loop on");
-  const state = await audioState(page);
+  const state = await ensureMusicPlaying(page);
   assert.equal(state.paused, false);
   assert.ok(Math.abs(state.duration - fixtureDurationSeconds) < 0.1);
   assert.equal(requests, 1, "the blocked network request must not be needed when the cache has the track");
@@ -148,9 +146,8 @@ test("works when Cache Storage is unavailable", async () => {
   const page = await context.newPage();
   const route = await routeFixture(page);
   await openApp(page, server.url);
-  await waitForMusicStatus(page, "Playing · Loop on");
+  const state = await ensureMusicPlaying(page);
   assert.equal(route.requests, 1);
-  const state = await audioState(page);
   assert.equal(state.paused, false);
   assert.equal(await page.evaluate(() => typeof window.caches), "undefined");
   await context.close();
@@ -194,7 +191,7 @@ test("evicted cache falls back to network and retry recovers", async () => {
     await fulfillFixture(route);
   });
   await openApp(page, server.url);
-  await waitForMusicStatus(page, "Playing · Loop on");
+  await ensureMusicPlaying(page);
   assert.equal((await readAudioCache(page, audioUrl())).entries.length, 1);
   await clearAudioCache(page);
   assert.equal((await readAudioCache(page, audioUrl())).entries.length, 0);
@@ -331,7 +328,7 @@ test("download percentages stay out of the accessible status live region", async
       attach();
     });
     await openApp(page, slowServer.url);
-    await waitForMusicStatus(page, "Playing · Loop on");
+    await ensureMusicPlaying(page);
     assert.equal(completed, true);
     const { liveHistory, visibleHistory } = await page.evaluate(() => ({
       liveHistory: window.__liveStatusHistory,

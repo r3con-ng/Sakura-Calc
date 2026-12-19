@@ -111,7 +111,9 @@ export default function MusicPlayer() {
         audio.src = objectUrl;
         sourceReady.current = true;
         setReady(true);
-        setStatus("Ready · press play");
+        // Avoid flashing "Ready" while an allowed autoplay is starting; the
+        // play() catch path sets the press-play status if the browser blocks it.
+        setStatus(wantsPlayback.current ? "Starting music…" : "Ready · press play");
         void play();
       } catch (error) {
         if (controller.signal.aborted) return;
