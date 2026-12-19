@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
+import React, { memo, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { SakuraRain } from "sakura-rain";
 import { calculatorReducer, initialState, formatExpression } from "./calculator.js";
 import MusicPlayer from "./MusicPlayer.jsx";
@@ -6,13 +6,13 @@ import MusicPlayer from "./MusicPlayer.jsx";
 const keys = [
   ["AC", "clear", "utility clear", "Clear all"],
   ["⌫", "backspace", "utility", "Backspace"],
-  ["%", "%", "utility"],
-  ["÷", "/", "operator"],
-  ["7", "7"], ["8", "8"], ["9", "9"], ["×", "*", "operator"],
-  ["4", "4"], ["5", "5"], ["6", "6"], ["−", "-", "operator"],
-  ["1", "1"], ["2", "2"], ["3", "3"], ["+", "+", "operator"],
+  ["%", "%", "utility", "Percent"],
+  ["÷", "/", "operator", "Divide"],
+  ["7", "7"], ["8", "8"], ["9", "9"], ["×", "*", "operator", "Multiply"],
+  ["4", "4"], ["5", "5"], ["6", "6"], ["−", "-", "operator", "Subtract"],
+  ["1", "1"], ["2", "2"], ["3", "3"], ["+", "+", "operator", "Add"],
   ["±", "negate", "utility", "Toggle positive or negative"],
-  ["0", "0"], [".", "."], ["=", "equals", "equals", "Calculate"],
+  ["0", "0"], [".", ".", "", "Decimal point"], ["=", "equals", "equals", "Calculate"],
 ];
 
 const themes = {
@@ -50,8 +50,9 @@ function HistoryIcon() {
   );
 }
 
-function Background({ theme }) {
+const Background = memo(function Background({ theme }) {
   const layer = useRef(null);
+  const rainRef = useRef(null);
 
   useEffect(() => {
     const rain = new SakuraRain({
@@ -64,7 +65,17 @@ function Background({ theme }) {
       colors: themes[theme].colors,
       zIndex: 0,
     });
-    return () => rain.destroy();
+    rainRef.current = rain;
+    return () => {
+      rainRef.current = null;
+      rain.destroy();
+    };
+    // The instance is created once; theme changes recolor the live petals below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    rainRef.current?.update({ colors: themes[theme].colors });
   }, [theme]);
 
   return (
@@ -75,7 +86,7 @@ function Background({ theme }) {
       {stars.map((style, i) => <span key={i} className="star" style={style} aria-hidden="true" />)}
     </>
   );
-}
+});
 
 export default function App() {
   const [state, dispatch] = useReducer(calculatorReducer, initialState);
@@ -96,12 +107,15 @@ export default function App() {
     function onKeyDown(event) {
       const target = event.target;
       if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing ||
-          target instanceof Element && target.closest("input, textarea, select, [contenteditable]")) return;
-      if (event.key === "Enter" && target instanceof Element &&
-          target.closest("button:focus-visible")) return;
+          target instanceof Element && target.closest("input:not([type='range']), textarea, select, [contenteditable]")) return;
+      // Enter on a keyboard-focused control keeps its native button behaviour.
+      if (event.key === "Enter" && target instanceof Element && target.closest("button")) return;
       const value = shortcuts[event.key] || event.key;
       if (/^\d$/.test(value) || [".", "+", "-", "*", "/", "%", "equals", "clear", "backspace"].includes(value)) {
         event.preventDefault();
+        // Calculator input takes over from a focused button or volume slider so Enter calculates next.
+        const active = document.activeElement;
+        if (active instanceof HTMLElement && active !== document.body) active.blur();
         dispatch({ type: "input", value });
       }
     }
@@ -109,13 +123,21 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  function releasePointerFocus(event) {
+    // Pointer clicks should not leave a control focused and intercept a later Enter key.
+    if (event.detail > 0 && event.target instanceof Element) {
+      const button = event.target.closest("button");
+      if (button && button === document.activeElement) button.blur();
+    }
+  }
+
   return (
-    <main className="page">
+    <main className="page" onClick={releasePointerFocus}>
       <Background theme={theme} />
       <div className="app-shell">
         <header className="brand">
           <h1 className="brand-name"><span className="brand-mark"><MoonIcon /></span>SakuraCalc</h1>
-          <div className="theme-picker" aria-label="Choose calculator theme">
+          <div className="theme-picker" role="group" aria-label="Choose calculator theme">
             {Object.entries(themes).map(([id, { name }]) => (
               <button key={id} type="button" className={'theme-dot ' + id + (theme === id ? ' active' : '')}
                 onClick={() => setTheme(id)} title={name} aria-label={name} aria-pressed={theme === id} />
@@ -125,11 +147,13 @@ export default function App() {
         <MusicPlayer />
         <section className="calculator" aria-label="Anime calculator">
           <div className="main-panel">
-            <div className="screen" role="status" aria-live="polite" aria-label={'Current value ' + display}>
+            <div className="screen" role="group" aria-label="Calculator display">
+              <span className="screen-mark" aria-hidden="true">月の計算</span>
               <div className="expression">{context || formatExpression(expression) || "Enter a calculation"}</div>
-              <div className={revision ? "result pop" : "result"} key={revision} ref={resultRef}
-                title={display} tabIndex={display.length > 18 ? 0 : undefined}>
-                <span>{display}</span>
+              <div className={revision ? "result pop" : "result"} ref={resultRef}
+                title={display} role="status" aria-live="polite" aria-atomic="true"
+                tabIndex={display.length > 18 ? 0 : undefined}>
+                <span key={revision}>{display}</span>
               </div>
             </div>
             <div className="keypad">
