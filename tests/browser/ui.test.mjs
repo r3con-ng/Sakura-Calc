@@ -240,6 +240,26 @@ test("calculator input remains reliable after clicking controls, using history a
   await context.close();
 });
 
+test("chained results keep full precision while the display stays readable", async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await newAppPage(context);
+  await page.keyboard.type("1/3");
+  await page.keyboard.press("Enter");
+  assert.equal(await resultText(page), "0.333333333333");
+  assert.equal(await expressionText(page), "1 ÷ 3 =");
+
+  await page.keyboard.type("*3");
+  await page.keyboard.press("Enter");
+  assert.equal(await resultText(page), "1");
+  assert.equal(await expressionText(page), "0.333333333333 × 3 =");
+
+  await page.locator(".history-item").nth(1).click();
+  await page.keyboard.type("*3");
+  await page.keyboard.press("Enter");
+  assert.equal(await resultText(page), "1");
+  await context.close();
+});
+
 test("theme changes reuse the live petal canvas", async () => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await newAppPage(context);

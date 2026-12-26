@@ -1,9 +1,14 @@
 const numberPattern = /-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/iy;
+const globalNumberPattern = /-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/gi;
 const trailingPattern = /(^|[+*/-])(-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)$/i;
 const operators = ["+", "-", "*", "/"];
 
 export function formatExpression(value) {
-  return value.replace(/([eE][+-]?\d+)|([+*/-])/g, (_, exponent, op) =>
+  return value.replace(globalNumberPattern, match => {
+    const number = Number(match);
+    if (Object.is(number, -0)) return "-0";
+    return Number.isFinite(number) ? normalizeResult(number) : match;
+  }).replace(/([eE][+-]?\d+)|([+*/-])/g, (_, exponent, op) =>
     exponent || " " + ({ "*": "×", "/": "÷", "-": "−", "+": "+" }[op]) + " "
   ).replace(/\s+/g, " ").trim();
 }
@@ -90,8 +95,11 @@ export function calculatorReducer(state, action) {
   if (value === "equals") {
     if (!lastNumber(state.expression) || state.error || state.completed) return state;
     try {
-      const rawResult = normalizeResult(calculate(state.expression));
-      const result = formatNumber(rawResult);
+      // Keep full floating-point precision for chained calculations and history
+      // restores; display and expression text stay rounded to 12 significant digits.
+      const value = calculate(state.expression);
+      const rawResult = String(value);
+      const result = formatNumber(value);
       const expression = formatExpression(state.expression);
       const item = { id: state.nextId, expression, rawResult, result };
       return { ...state, expression: rawResult, display: result, context: expression + " =",
@@ -117,7 +125,7 @@ export function calculatorReducer(state, action) {
   }
   if (value === "%") {
     if (!current) return state;
-    return edited(state, expression.slice(0, current.start) + normalizeResult(Number(current.value) / 100));
+    return edited(state, expression.slice(0, current.start) + String(Number(current.value) / 100));
   }
   if (operators.includes(value)) {
     if (!expression || expression === "-") return value === "-" ? edited(state, "-") : state;

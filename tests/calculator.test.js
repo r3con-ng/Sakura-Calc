@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculate, calculatorReducer, formatNumber, initialState } from "../src/calculator.js";
+import { calculate, calculatorReducer, formatExpression, formatNumber, initialState } from "../src/calculator.js";
 
 const input = (...values) => values.reduce((state, value) =>
   calculatorReducer(state, { type: "input", value }), initialState);
@@ -62,4 +62,24 @@ test("operators replace a pending operator and negative operands calculate corre
   assert.equal(input("5","+","*","3","equals").display, "15");
   assert.equal(input("2","*","-","3","equals").display, "-6");
   assert.equal(input("9","/","3","-","1","equals").display, "2");
+});
+test("chained results keep full precision while displayed operands stay rounded", () => {
+  assert.equal(input("1","/","3","equals").display, "0.333333333333");
+  assert.equal(input("1","/","3","equals","*","3","equals").display, "1");
+  assert.equal(input("1","/","7","equals","*","7","equals").display, "1");
+  assert.equal(input("1","/","3","equals","%","*","3","0","0","equals").display, "1");
+  assert.equal(formatExpression("0.3333333333333333*3"), "0.333333333333 × 3");
+  assert.equal(formatExpression("-0"), "− 0");
+  assert.equal(input("negate","0","equals").context, "− 0 =");
+  assert.equal(input("1","/","3","equals").history[0].expression, "1 ÷ 3");
+  assert.equal(input("1","/","3","equals").context, "1 ÷ 3 =");
+});
+test("restoring a repeating decimal preserves precision for chained arithmetic", () => {
+  const state = input("1","/","3","equals");
+  const restored = calculatorReducer(state, { type: "restore", item: state.history[0] });
+  const chained = ["*","3","equals"].reduce((current, value) =>
+    calculatorReducer(current, { type: "input", value }), restored);
+  assert.equal(chained.display, "1");
+  assert.equal(chained.history[0].expression, "0.333333333333 × 3");
+  assert.equal(chained.context, "0.333333333333 × 3 =");
 });
